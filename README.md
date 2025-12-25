@@ -1,1 +1,290 @@
-# Major-project1
+# Driver Monitoring & Alert System
+
+Real-time Driver State Monitoring · Drowsiness Detection · Emotion Tracking · Analytics Dashboard
+
+This project analyzes driver behavior (drowsiness, facial emotions, head pose, blinking, speech volume, micro-expressions) and logs everything into a local database.
+A modern dashboard displays trends, insights, and visual analytics with time-range filtering.
+
+Built using:
+
+- **Next.js**
+- **TypeScript**
+- **Prisma**
+- **SQLite**
+- **Chart.js**
+- **TailwindCSS**
+- **Framer Motion**
+
+---
+
+## Features
+
+### Real-time Data Logging
+
+Each log entry contains:
+
+- Drowsiness score (0–1)
+- Emotion (8 classes)
+- Eye Aspect Ratio
+- Mouth Aspect Ratio
+- Head pose (pitch/yaw/roll)
+- Blink detection
+- Speech volume
+- Timestamps
+
+### Analytics Dashboard
+
+Includes:
+
+- Global time-range filters (7 days, 15 days, 90 days, or custom)
+- Granular view: hourly / daily / weekly
+- Trend graph (drowsiness)
+- Emotion distribution chart
+- Summary cards (averages, counts, alerts)
+
+### Database Seeding
+
+Auto-generates **10,000 logs** for new users or **1,000 logs** for existing users using realistic random distributions.
+
+### Auto Setup Script (PowerShell)
+
+One script to install, migrate, seed, build, and start the app.
+
+---
+
+# Project Structure
+
+```
+src/
+ ├── app/
+ │    ├── api/
+ │    │     └── logs/driver/route.ts   # Logs API
+ │    ├── dashboard/page.tsx           # Dashboard page
+ │    └── login/                       # Auth
+ ├── components/
+ │    ├── DrowsinessChart.tsx
+ │    ├── EmotionChart.tsx
+ │    ├── DashboardSummary.tsx
+ ├── lib/
+ │    ├── prisma.ts
+ │    └── auth.ts
+prisma/
+ ├── schema.prisma
+ └── seed.cjs
+setup.ps1
+README.md
+```
+
+---
+
+# Installation & Setup
+
+## Run full setup (recommended)
+
+Use the optimized PowerShell script:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+### What it does:
+
+- Sets execution policy
+- Sets `DATABASE_URL`
+- (Optional) deletes old DB
+- Installs dependencies
+- Generates Prisma client
+- Runs migrations
+- Seeds 10,000 logs
+- Builds Next.js
+- Starts server
+
+---
+
+# Database
+
+### SQLite (default)
+
+```
+DATABASE_URL="file:./dev.db"
+```
+
+### Prisma commands (manual)
+
+```sh
+npx prisma generate
+npx prisma migrate dev --name init
+npm run seed
+```
+
+---
+
+# Seeding: Fake Driver Log Generator
+
+`prisma/seed.cjs` automatically generates:
+
+- Fully random timestamps across last **30 days**
+- Weighted emotion probability
+- Realistic distributions for drowsiness / speech volume
+- Random head movements
+- Smooth timestamp jittering (no repeating time blocks)
+
+Run manually:
+
+```sh
+npm run seed
+```
+
+---
+
+# API Routes
+
+## **POST /api/logs/driver**
+
+Add a new driver log.
+
+#### Body:
+
+```json
+{
+  "driverId": "abc123",
+  "drowsiness": 0.43,
+  "emotion": "happy",
+  "eyeAspectRatio": 0.21,
+  "mouthAspectRatio": 0.38,
+  "headPose": "pitch:-3,yaw:12,roll:2",
+  "blinkDetected": false,
+  "speechVolume": 0.51,
+  "ts": "2025-01-09T12:00:00Z"
+}
+```
+
+---
+
+## **GET /api/logs/driver?driverId=abc123**
+
+Returns all logs (ordered ASC by timestamp)
+
+#### Output:
+
+```json
+{
+  "success": true,
+  "logs": [...],
+  "stats": {
+    "avgSpeechVolume": 0.48
+  }
+}
+```
+
+---
+
+# Dashboard Features
+
+### Global Filters (top-right)
+
+- **Time range**
+
+  - Last 7 days
+  - Last 15 days
+  - Last 90 days
+  - Custom date range
+
+- **Resolution**
+
+  - Hourly
+  - Daily
+  - Weekly
+
+### Components
+
+#### **DrowsinessChart**
+
+- Smooth line graph
+- Auto groups by hour/day/week
+
+#### **EmotionChart**
+
+- Pie chart representing emotional distribution
+- Updated based on global filters
+
+#### **DashboardSummary**
+
+- Displays:
+
+  - Avg. drowsiness
+  - Most frequent emotion
+  - Total logs in range
+  - Avg. speech volume
+
+---
+
+# Auth
+
+Uses simple token saved in `localStorage`.
+Dashboard auto-redirects if unauthenticated.
+
+---
+
+# Development
+
+Start dev server:
+
+```sh
+npm run dev
+```
+
+Watch Prisma:
+
+```sh
+npx prisma studio
+```
+
+---
+
+# Production Build
+
+```sh
+npm run build
+npm run start
+```
+
+---
+
+# Scripts
+
+### Basic full setup
+
+```
+powershell -ExecutionPolicy Bypass -File setup.ps1
+```
+
+### Recreate .env and DB file
+
+```
+powershell -ExecutionPolicy Bypass -File setup.ps1 -ForceEnv -ResetDb
+```
+
+### Skip installation & build (fast dev mode)
+
+```
+powershell -ExecutionPolicy Bypass -File setup.ps1 -SkipInstall -SkipBuild
+```
+
+### Custom DB + migration name
+
+```
+powershell -ExecutionPolicy Bypass -File setup.ps1 -DatabaseUrl "file:./test.db" -MigrationName "fresh"
+```
+
+---
+
+# Environment Variables
+
+Create `.env`:
+
+```
+DATABASE_URL="file:./dev.db"
+JWT_SECRET="yoursupersecretkey"
+```
+#
